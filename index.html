@@ -1,0 +1,3113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Carteira & Crédito">
+    <title>Gestor de Carteira & Crédito</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & RESET (DARK EMERALD & GOLD MOBILE-FIRST PWA)
+           ===================================================================== */
+        :root {
+            --bg-app: #09090b;
+            --bg-surface: #111115;
+            --bg-card: #16161c;
+            --bg-card-alt: #1e1e26;
+            --bg-input: #0c0c10;
+
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+
+            --emerald: #10b981;
+            --emerald-bright: #34d399;
+            --emerald-bg: rgba(16, 185, 129, 0.14);
+            --emerald-border: rgba(52, 211, 153, 0.34);
+
+            --gold: #f59e0b;
+            --gold-bright: #fbbf24;
+            --gold-bg: rgba(245, 158, 11, 0.15);
+            --gold-border: rgba(251, 191, 36, 0.35);
+
+            --rose: #f43f5e;
+            --rose-bright: #fb7185;
+            --rose-bg: rgba(244, 63, 94, 0.15);
+            --rose-border: rgba(251, 113, 133, 0.35);
+
+            --cyan: #06b6d4;
+            --cyan-bright: #22d3ee;
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 22px;
+            --radius-full: 9999px;
+
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* STRICT VISIBILITY OVERRIDE FOR ALL TABS, BANNERS, AND MODALS */
+        .hidden {
+            display: none !important;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        button:active {
+            transform: scale(0.985);
+        }
+
+        /* =====================================================================
+           MAIN SHELL & HEADER
+           ===================================================================== */
+        .app-shell {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            min-height: 100dvh;
+            padding-top: calc(12px + var(--safe-top));
+            padding-bottom: calc(96px + var(--safe-bottom));
+            padding-left: 14px;
+            padding-right: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(245, 158, 11, 0.25));
+            border: 1px solid var(--gold-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-sub {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .btn-gold-pill {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--gold), #d97706);
+            color: #140c02;
+            font-size: 12px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+            flex-shrink: 0;
+        }
+
+        .demo-banner {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(16, 185, 129, 0.1));
+            border: 1px solid var(--gold-border);
+            border-radius: var(--radius-md);
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .demo-banner-text {
+            color: #fde68a;
+            font-weight: 700;
+        }
+
+        .demo-clear-btn {
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-bright);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* =====================================================================
+           CARDS, HERO WALLET & KPI GRIDS
+           ===================================================================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 15px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+        }
+
+        .card-inset {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+        }
+
+        .section-eyebrow {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .hero-wallet {
+            background: linear-gradient(155deg, #161b19 0%, #15151c 55%, #1d1811 100%);
+            border: 1px solid var(--emerald-border);
+        }
+
+        .hero-top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .hero-main-val {
+            font-size: 31px;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.08;
+            color: var(--text-primary);
+            margin: 2px 0;
+        }
+
+        .hero-sub-line {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .gold-badge-pill {
+            padding: 5px 10px;
+            border-radius: var(--radius-full);
+            background: var(--gold-bg);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-bright);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .kpi-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .kpi-box {
+            background: rgba(11, 11, 15, 0.72);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 11px;
+        }
+
+        .kpi-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .kpi-value {
+            font-size: 16px;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .text-emerald { color: var(--emerald-bright); }
+        .text-gold { color: var(--gold-bright); }
+        .text-rose { color: var(--rose-bright); }
+        .text-cyan { color: var(--cyan-bright); }
+
+        /* =====================================================================
+           FILTER PILLS & LIST CARDS
+           ===================================================================== */
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .filter-pill {
+            padding: 8px 6px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .filter-pill.active {
+            background: var(--emerald-bg);
+            border-color: var(--emerald-border);
+            color: var(--emerald-bright);
+        }
+
+        .filter-pill.active.is-late {
+            background: var(--rose-bg);
+            border-color: var(--rose-border);
+            color: var(--rose-bright);
+        }
+
+        .filter-pill.active.is-today {
+            background: var(--gold-bg);
+            border-color: var(--gold-border);
+            color: var(--gold-bright);
+        }
+
+        .stack-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .charge-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .charge-card.status-late { border-left: 3px solid var(--rose); }
+        .charge-card.status-today { border-left: 3px solid var(--gold); }
+        .charge-card.status-upcoming { border-left: 3px solid var(--emerald); }
+
+        .charge-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .charge-client {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .charge-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 2px 0 0 0;
+        }
+
+        .charge-amount-box {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .charge-val {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--gold-bright);
+        }
+
+        .status-tag {
+            display: inline-block;
+            margin-top: 3px;
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .status-tag.late {
+            background: var(--rose-bg);
+            color: var(--rose-bright);
+            border: 1px solid var(--rose-border);
+        }
+
+        .status-tag.today {
+            background: var(--gold-bg);
+            color: var(--gold-bright);
+            border: 1px solid var(--gold-border);
+        }
+
+        .status-tag.upcoming {
+            background: var(--emerald-bg);
+            color: var(--emerald-bright);
+            border: 1px solid var(--emerald-border);
+        }
+
+        .status-tag.paid {
+            background: rgba(16, 185, 129, 0.22);
+            color: #6ee7b7;
+        }
+
+        .charge-actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+
+        .btn-receive {
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--emerald), #059669);
+            color: #03150e;
+            font-size: 12px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-whatsapp {
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: rgba(37, 211, 102, 0.15);
+            border: 1px solid rgba(37, 211, 102, 0.38);
+            color: #4ade80;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+
+        .btn-icon-sq {
+            padding: 10px 11px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =====================================================================
+           ENTITY CARDS (CONTRACTS & CLIENTS)
+           ===================================================================== */
+        .entity-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .entity-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .type-badge.loan { background: var(--emerald-bg); color: var(--emerald-bright); }
+        .type-badge.electronics { background: var(--gold-bg); color: var(--gold-bright); }
+
+        .score-badge {
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .score-badge.bom { background: var(--emerald-bg); color: var(--emerald-bright); }
+        .score-badge.atencao { background: var(--gold-bg); color: var(--gold-bright); }
+        .score-badge.atraso { background: var(--rose-bg); color: var(--rose-bright); }
+
+        .mini-progress-track {
+            width: 100%;
+            height: 7px;
+            border-radius: var(--radius-full);
+            background: var(--bg-card-alt);
+            overflow: hidden;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            border-radius: var(--radius-full);
+            background: linear-gradient(90deg, var(--emerald), var(--gold-bright));
+        }
+
+        .card-footer-btns {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm-neutral {
+            flex: 1;
+            min-width: 110px;
+            padding: 9px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        /* =====================================================================
+           FORMS, SEGMENTED CONTROLS & BUTTONS
+           ===================================================================== */
+        .field-group {
+            margin-bottom: 12px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 11px 13px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--emerald-bright);
+        }
+
+        .grid-2-fields {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .segmented-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            background: var(--bg-input);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .segmented-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            background: var(--bg-input);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .seg-option {
+            padding: 9px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .seg-option.active {
+            background: var(--bg-card-alt);
+            color: var(--gold-bright);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .checkbox-row input[type="checkbox"],
+        .checkbox-row input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--emerald);
+        }
+
+        .preview-box {
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(245, 158, 11, 0.1));
+            border: 1px solid var(--emerald-border);
+            border-radius: var(--radius-lg);
+            padding: 13px;
+            margin-bottom: 14px;
+        }
+
+        .kv-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            padding: 3px 0;
+        }
+
+        .kv-key { color: var(--text-secondary); }
+        .kv-val { font-weight: 800; color: var(--text-primary); text-align: right; }
+
+        .btn-primary-emerald {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--emerald), #059669);
+            color: #03150e;
+            font-size: 14px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-primary-gold {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--gold), #d97706);
+            color: #160d02;
+            font-size: 14px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-secondary-full {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-danger-full {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            background: var(--rose-bg);
+            border: 1px solid var(--rose-border);
+            color: var(--rose-bright);
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* =====================================================================
+           BOTTOM NAVIGATION (5 TABS: INÍCIO, + NOVO, CONTRATOS, CLIENTES, RELATÓRIOS)
+           ===================================================================== */
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 30;
+            background: rgba(15, 15, 19, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 7px;
+            padding-bottom: calc(9px + var(--safe-bottom));
+        }
+
+        .bottom-nav-inner {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 0 8px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 7px 2px;
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .nav-tab .nav-ico {
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        .nav-tab.active {
+            background: var(--emerald-bg);
+            color: var(--emerald-bright);
+            border: 1px solid var(--emerald-border);
+        }
+
+        .nav-tab.nav-new-btn {
+            color: var(--gold-bright);
+        }
+
+        .nav-tab.nav-new-btn.active {
+            background: var(--gold-bg);
+            color: var(--gold-bright);
+            border: 1px solid var(--gold-border);
+        }
+
+        /* =====================================================================
+           MODALS (ALL HIDDEN BY DEFAULT VIA .hidden)
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+            padding-bottom: calc(14px + var(--safe-bottom));
+        }
+
+        @media (min-width: 600px) {
+            .modal-backdrop {
+                align-items: center;
+            }
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 500px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-xl);
+            padding: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .modal-subtitle {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--bg-card-alt);
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .installment-mini-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            font-size: 12px;
+        }
+
+        .toast-banner {
+            position: fixed;
+            left: 50%;
+            bottom: calc(82px + var(--safe-bottom));
+            transform: translateX(-50%);
+            z-index: 90;
+            width: calc(100% - 30px);
+            max-width: 480px;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            background: #181820;
+            border: 1px solid var(--emerald-border);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .toast-banner.warn {
+            border-color: var(--gold-border);
+            color: var(--gold-bright);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- =================================================================
+             TOP HEADER BAR
+             ================================================================= -->
+        <header class="top-bar">
+            <div class="brand-box">
+                <div class="brand-logo">💼</div>
+                <div style="min-width:0;">
+                    <h1 class="brand-title">Gestor de Carteira & Crédito</h1>
+                    <p id="header-today-date" class="brand-sub">Empréstimos & Eletrônicos</p>
+                </div>
+            </div>
+
+            <button type="button" class="btn-gold-pill" onclick="switchTab('novo')">
+                <span>＋ Novo</span>
+            </button>
+        </header>
+
+        <!-- Demo Data Banner -->
+        <div id="demo-data-banner" class="demo-banner hidden">
+            <span class="demo-banner-text">✨ Dados de exemplo ativos na carteira</span>
+            <button type="button" class="demo-clear-btn" onclick="clearDemoData()">Limpar Exemplos</button>
+        </div>
+
+        <!-- =================================================================
+             TAB 1: INÍCIO (RESUMO DA CARTEIRA + AGENDA DE COBRANÇAS)
+             ================================================================= -->
+        <main id="tab-inicio" class="tab-view" style="display:flex; flex-direction:column; gap:14px;">
+            <section class="card hero-wallet">
+                <div class="hero-top-row">
+                    <div>
+                        <span class="section-eyebrow" style="margin-bottom:2px;">Total a Receber (Principal + Juros)</span>
+                        <div id="kpi-total-receivable" class="hero-main-val">R$ 0,00</div>
+                        <p id="kpi-active-contracts-sub" class="hero-sub-line">0 contratos ativos na carteira</p>
+                    </div>
+                    <span id="kpi-profit-pill" class="gold-badge-pill">Lucro Prev.: R$ 0,00</span>
+                </div>
+
+                <div class="kpi-grid-2">
+                    <div class="kpi-box">
+                        <span class="kpi-label">Capital na Rua</span>
+                        <div id="kpi-capital-street" class="kpi-value text-emerald">R$ 0,00</div>
+                        <div class="kpi-sub">Principal em aberto</div>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Lucro Já Recebido</span>
+                        <div id="kpi-profit-received" class="kpi-value text-gold">R$ 0,00</div>
+                        <div id="kpi-total-received-sub" class="kpi-sub">Recebido: R$ 0,00</div>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Vencendo Hoje</span>
+                        <div id="kpi-due-today-val" class="kpi-value text-gold">R$ 0,00</div>
+                        <div id="kpi-due-today-count" class="kpi-sub">0 parcelas hoje</div>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Parcelas Atrasadas</span>
+                        <div id="kpi-overdue-val" class="kpi-value text-rose">R$ 0,00</div>
+                        <div id="kpi-overdue-count" class="kpi-sub">0 em atraso</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                    <span class="section-eyebrow" style="margin:0;">Agenda de Cobranças</span>
+                    <span id="charges-count-badge" style="font-size:11px; color:var(--text-secondary); font-weight:700;">0 pendentes</span>
+                </div>
+
+                <div class="filter-row">
+                    <button type="button" id="flt-all" class="filter-pill active" onclick="setChargeFilter('all')">Todos</button>
+                    <button type="button" id="flt-late" class="filter-pill is-late" onclick="setChargeFilter('late')">Atrasados</button>
+                    <button type="button" id="flt-today" class="filter-pill is-today" onclick="setChargeFilter('today')">Hoje</button>
+                    <button type="button" id="flt-upcoming" class="filter-pill" onclick="setChargeFilter('upcoming')">Próximos</button>
+                </div>
+
+                <div id="charges-list" class="stack-list"></div>
+            </section>
+        </main>
+
+        <!-- =================================================================
+             TAB 2: + NOVO (GERADOR DE CONTRATO + CLIENTE + PIX WHATSAPP)
+             ================================================================= -->
+        <section id="tab-novo" class="tab-view hidden" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card">
+                <span class="section-eyebrow">Gerar Novo Contrato / Venda Parcelada</span>
+
+                <form id="new-contract-form" onsubmit="handleSaveContract(event)">
+                    <!-- Operation Type -->
+                    <div class="field-group">
+                        <span class="field-label">Tipo de Operação</span>
+                        <div class="segmented-2">
+                            <button type="button" id="op-type-loan" class="seg-option active" onclick="setContractType('loan')">
+                                💵 Empréstimo
+                            </button>
+                            <button type="button" id="op-type-electronics" class="seg-option" onclick="setContractType('electronics')">
+                                📱 Eletrônico
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Existing Client Picker or Inline New Client -->
+                    <div class="field-group">
+                        <label for="new-client-picker" class="field-label">Selecionar Cliente Cadastrado (ou preencha abaixo)</label>
+                        <select id="new-client-picker" class="form-control" onchange="onSelectExistingClientForContract()">
+                            <option value="">＋ Cadastrar novo cliente neste contrato</option>
+                        </select>
+                    </div>
+
+                    <div class="card-inset" style="margin-bottom:12px;">
+                        <span class="section-eyebrow" style="color:var(--gold-bright); margin-bottom:6px;">Dados do Cliente</span>
+                        <div class="field-group">
+                            <label for="nc-client-name" class="field-label">Nome Completo *</label>
+                            <input type="text" id="nc-client-name" class="form-control" placeholder="Ex: João Pedro Ferreira" required>
+                        </div>
+                        <div class="grid-2-fields">
+                            <div class="field-group" style="margin-bottom:8px;">
+                                <label for="nc-client-phone" class="field-label">WhatsApp *</label>
+                                <input type="tel" id="nc-client-phone" class="form-control" placeholder="34999998888" required>
+                            </div>
+                            <div class="field-group" style="margin-bottom:8px;">
+                                <label for="nc-client-doc" class="field-label">CPF / Documento</label>
+                                <input type="text" id="nc-client-doc" class="form-control" placeholder="Opcional">
+                            </div>
+                        </div>
+                        <div class="field-group" style="margin-bottom:0;">
+                            <label for="nc-client-address" class="field-label">Endereço / Observação</label>
+                            <input type="text" id="nc-client-address" class="form-control" placeholder="Bairro, referência ou observação">
+                        </div>
+                    </div>
+
+                    <!-- Electronics Specific Fields -->
+                    <div id="electronics-fields-wrap" class="hidden">
+                        <div class="field-group">
+                            <label for="nc-product-desc" class="field-label">Produto / Modelo / IMEI *</label>
+                            <input type="text" id="nc-product-desc" class="form-control" placeholder="Ex: iPhone 13 128GB Azul — IMEI 3548...">
+                        </div>
+                        <div class="grid-2-fields">
+                            <div class="field-group">
+                                <label for="nc-total-product" class="field-label">Valor do Produto (R$)</label>
+                                <input type="number" id="nc-total-product" class="form-control" step="0.01" min="0" placeholder="0,00" oninput="syncElectronicsPrincipal()">
+                            </div>
+                            <div class="field-group">
+                                <label for="nc-down-payment" class="field-label">Entrada Recebida (R$)</label>
+                                <input type="number" id="nc-down-payment" class="form-control" step="0.01" min="0" value="0" oninput="syncElectronicsPrincipal()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Principal & Interest -->
+                    <div class="grid-2-fields">
+                        <div class="field-group">
+                            <label for="nc-principal" id="nc-principal-label" class="field-label">Valor Emprestado (R$) *</label>
+                            <input type="number" id="nc-principal" class="form-control" step="0.01" min="1" value="1000" required oninput="updateContractPreview()">
+                        </div>
+                        <div class="field-group">
+                            <label for="nc-interest-mode" class="field-label">Tipo de Juros</label>
+                            <select id="nc-interest-mode" class="form-control" onchange="updateContractPreview()">
+                                <option value="percent">Percentual (%)</option>
+                                <option value="fixed">Valor Fixo (R$)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-fields">
+                        <div class="field-group">
+                            <label for="nc-interest-val" id="nc-interest-label" class="field-label">Taxa de Juros (%)</label>
+                            <input type="number" id="nc-interest-val" class="form-control" step="0.01" min="0" value="20" required oninput="updateContractPreview()">
+                        </div>
+                        <div class="field-group">
+                            <label for="nc-first-date" class="field-label">Data de Início / 1º Venc. *</label>
+                            <input type="date" id="nc-first-date" class="form-control" required onchange="updateContractPreview()">
+                        </div>
+                    </div>
+
+                    <!-- Modality Selector -->
+                    <div class="field-group">
+                        <span class="field-label">Modalidade de Pagamento</span>
+                        <div class="segmented-4">
+                            <button type="button" id="mod-daily" class="seg-option active" onclick="setContractModality('daily')">Diária</button>
+                            <button type="button" id="mod-weekly" class="seg-option" onclick="setContractModality('weekly')">Semanal</button>
+                            <button type="button" id="mod-monthly" class="seg-option" onclick="setContractModality('monthly')">Mensal</button>
+                            <button type="button" id="mod-custom" class="seg-option" onclick="setContractModality('custom')">Personal.</button>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-fields">
+                        <div class="field-group">
+                            <label for="nc-count" id="nc-count-label" class="field-label">Quantidade de Dias / Parcelas</label>
+                            <input type="number" id="nc-count" class="form-control" min="1" max="365" value="20" required oninput="updateContractPreview()">
+                        </div>
+
+                        <div id="custom-interval-wrap" class="field-group hidden">
+                            <label for="nc-custom-days" class="field-label">Intervalo (em dias)</label>
+                            <input type="number" id="nc-custom-days" class="form-control" min="1" max="180" value="15" oninput="updateContractPreview()">
+                        </div>
+                    </div>
+
+                    <div id="daily-sunday-wrap" class="field-group">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="nc-skip-sundays" checked onchange="updateContractPreview()">
+                            <span>Pular domingos automaticamente no cronograma</span>
+                        </label>
+                    </div>
+
+                    <!-- Real-Time Simulation Summary -->
+                    <div class="preview-box">
+                        <span class="section-eyebrow" style="color:var(--emerald-bright); margin-bottom:6px;">Resumo do Contrato & Chave Pix</span>
+                        <div class="kv-row">
+                            <span class="kv-key">Capital Financiado:</span>
+                            <span id="sim-principal" class="kv-val">R$ 0,00</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="kv-key">Juros Totais:</span>
+                            <span id="sim-interest" class="kv-val text-gold">R$ 0,00</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="kv-key">Total do Contrato:</span>
+                            <span id="sim-total" class="kv-val text-emerald">R$ 0,00</span>
+                        </div>
+                        <div class="kv-row" style="border-top:1px solid rgba(255,255,255,0.08); margin-top:4px; padding-top:6px;">
+                            <span class="kv-key">Parcelamento:</span>
+                            <span id="sim-installment" class="kv-val text-gold" style="font-size:15px;">0x de R$ 0,00</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="kv-key">Último Vencimento:</span>
+                            <span id="sim-last-date" class="kv-val">-</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="kv-key">Pix Incluso no Envio:</span>
+                            <span id="sim-pix-info" class="kv-val text-cyan" style="font-size:11px;">CNPJ 50.504.642/0001-04 • Bradesco</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary-gold">
+                        <span>✅ Salvar Contrato e Enviar no WhatsApp</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 3: CONTRATOS (ATIVOS E QUITADOS)
+             ================================================================= -->
+        <section id="tab-contratos" class="tab-view hidden" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                    <span class="section-eyebrow" style="margin:0;">Contratos & Parcelamentos</span>
+                    <button type="button" class="btn-gold-pill" style="height:32px; font-size:11px;" onclick="switchTab('novo')">
+                        ＋ Novo
+                    </button>
+                </div>
+
+                <div class="field-group" style="margin-bottom:10px;">
+                    <input
+                        type="search"
+                        id="contracts-search-input"
+                        class="form-control"
+                        placeholder="Buscar por cliente ou produto (ex: iPhone, JBL)..."
+                        oninput="renderContractsView()"
+                    >
+                </div>
+
+                <div class="filter-row" style="grid-template-columns:repeat(3, 1fr); margin-bottom:0;">
+                    <button type="button" id="cflt-all" class="filter-pill active" onclick="setContractFilter('all')">Todos</button>
+                    <button type="button" id="cflt-active" class="filter-pill" onclick="setContractFilter('active')">Ativos</button>
+                    <button type="button" id="cflt-settled" class="filter-pill" onclick="setContractFilter('settled')">Quitados</button>
+                </div>
+            </div>
+
+            <div id="contracts-list" class="stack-list"></div>
+        </section>
+
+        <!-- =================================================================
+             TAB 4: CLIENTES (CARTEIRA, SCORE E HISTÓRICO)
+             ================================================================= -->
+        <section id="tab-clientes" class="tab-view hidden" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                    <span class="section-eyebrow" style="margin:0;">Carteira de Clientes</span>
+                    <button type="button" class="btn-icon-sq" style="height:32px; font-size:11px;" onclick="openNewClientModal()">
+                        ＋ Novo Cliente
+                    </button>
+                </div>
+
+                <input
+                    type="search"
+                    id="clients-search-input"
+                    class="form-control"
+                    placeholder="Buscar cliente por nome, WhatsApp ou CPF..."
+                    oninput="renderClientsView()"
+                >
+            </div>
+
+            <div id="clients-list" class="stack-list"></div>
+        </section>
+
+        <!-- =================================================================
+             TAB 5: RELATÓRIOS (FECHAMENTO, CONFIG PIX, CSV & BACKUP JSON)
+             ================================================================= -->
+        <section id="tab-relatorios" class="tab-view hidden" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card">
+                <span class="section-eyebrow">Fechamento Financeiro por Período</span>
+                <div class="segmented-4" style="margin-bottom:12px;">
+                    <button type="button" id="rep-p-today" class="seg-option active" onclick="setReportPeriod('today')">Hoje</button>
+                    <button type="button" id="rep-p-week" class="seg-option" onclick="setReportPeriod('week')">Semana</button>
+                    <button type="button" id="rep-p-month" class="seg-option" onclick="setReportPeriod('month')">Mês</button>
+                    <button type="button" id="rep-p-all" class="seg-option" onclick="setReportPeriod('all')">Total</button>
+                </div>
+
+                <div class="kpi-grid-2">
+                    <div class="kpi-box">
+                        <span class="kpi-label">Recebido no Período</span>
+                        <div id="rep-received-total" class="kpi-value text-emerald">R$ 0,00</div>
+                        <div id="rep-received-count" class="kpi-sub">0 baixas registradas</div>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Lucro / Juros Realizado</span>
+                        <div id="rep-profit-realized" class="kpi-value text-gold">R$ 0,00</div>
+                        <div id="rep-principal-recovered" class="kpi-sub">Principal: R$ 0,00</div>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Empréstimos em Aberto</span>
+                        <div id="rep-loans-receivable" class="kpi-value text-cyan">R$ 0,00</div>
+                        <div id="rep-loans-count" class="kpi-sub">0 contratos</div>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Eletrônicos em Aberto</span>
+                        <div id="rep-elec-receivable" class="kpi-value text-gold">R$ 0,00</div>
+                        <div id="rep-elec-count" class="kpi-sub">0 vendas</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editable Pix Details Card -->
+            <div class="card">
+                <span class="section-eyebrow">Dados Pix para Recebimento (Enviados nos Contratos)</span>
+                <form onsubmit="handleSavePixSettings(event)">
+                    <div class="field-group">
+                        <label for="pix-beneficiary-input" class="field-label">Favorecido / Titular</label>
+                        <input type="text" id="pix-beneficiary-input" class="form-control" value="Lion Bruno Soares Santos" required>
+                    </div>
+                    <div class="grid-2-fields">
+                        <div class="field-group">
+                            <label for="pix-bank-input" class="field-label">Banco</label>
+                            <input type="text" id="pix-bank-input" class="form-control" value="Bradesco" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="pix-key-input" class="field-label">Chave Pix (CNPJ)</label>
+                            <input type="text" id="pix-key-input" class="form-control" value="50.504.642/0001-04 (50504642000104)" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary-gold">💾 Salvar Dados Pix</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <span class="section-eyebrow">Exportação & Backup dos Dados</span>
+                <div class="kpi-grid-2" style="margin-bottom:8px;">
+                    <button type="button" class="btn-secondary-full" onclick="shareWhatsAppSummary()">
+                        <span>💬 Resumo WhatsApp</span>
+                    </button>
+                    <button type="button" class="btn-secondary-full" onclick="exportCSV()">
+                        <span>📊 Exportar CSV</span>
+                    </button>
+                </div>
+                <div class="kpi-grid-2">
+                    <button type="button" class="btn-secondary-full" onclick="exportJSONBackup()">
+                        <span>💾 Backup JSON</span>
+                    </button>
+                    <label for="import-json-file" class="btn-secondary-full" style="cursor:pointer;">
+                        <span>📥 Restaurar JSON</span>
+                    </label>
+                    <input type="file" id="import-json-file" accept="application/json,.json" class="hidden" onchange="importJSONBackup(event)">
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =====================================================================
+         BOTTOM NAVIGATION BAR (5 TABS)
+         ===================================================================== -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <button type="button" id="nav-inicio" class="nav-tab active" onclick="switchTab('inicio')">
+                <span class="nav-ico">🏠</span>
+                <span>Início</span>
+            </button>
+            <button type="button" id="nav-novo" class="nav-tab nav-new-btn" onclick="switchTab('novo')">
+                <span class="nav-ico">➕</span>
+                <span>Novo</span>
+            </button>
+            <button type="button" id="nav-contratos" class="nav-tab" onclick="switchTab('contratos')">
+                <span class="nav-ico">📄</span>
+                <span>Contratos</span>
+            </button>
+            <button type="button" id="nav-clientes" class="nav-tab" onclick="switchTab('clientes')">
+                <span class="nav-ico">👥</span>
+                <span>Clientes</span>
+            </button>
+            <button type="button" id="nav-relatorios" class="nav-tab" onclick="switchTab('relatorios')">
+                <span class="nav-ico">📊</span>
+                <span>Relatórios</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =====================================================================
+         MODALS (ALL HIDDEN BY DEFAULT VIA .hidden)
+         ===================================================================== -->
+
+    <!-- 1. Modal: Contrato Pronto para Envio (WhatsApp + Pix) -->
+    <div id="contract-share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title">✅ Contrato Pronto para Envio</h2>
+                    <p id="csm-subtitle" class="modal-subtitle">Envie com o cronograma e sua chave Pix</p>
+                </div>
+                <button type="button" class="modal-close" onclick="closeModal('contract-share-modal')">✕</button>
+            </div>
+
+            <div class="card-inset" style="margin-bottom:12px;">
+                <span class="section-eyebrow" style="color:var(--emerald-bright); margin-bottom:6px;">Mensagem do Contrato + Dados Pix</span>
+                <pre id="csm-preview-text" style="margin:0; white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:12px; line-height:1.45; color:var(--text-primary); max-height:250px; overflow-y:auto;"></pre>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <a id="csm-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" style="width:100%; padding:13px 16px; font-size:14px; font-weight:900;" onclick="handleSendContractWhatsApp(event)">
+                    <span>📲 Enviar Contrato no WhatsApp</span>
+                </a>
+                <button type="button" class="btn-secondary-full" onclick="copyCurrentContractText()">
+                    <span>📋 Copiar Texto do Contrato</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Modal: Detalhes do Contrato & Cronograma -->
+    <div id="contract-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div>
+                    <h2 id="ctd-title" class="modal-title">Detalhes do Contrato</h2>
+                    <p id="ctd-sub" class="modal-subtitle">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="closeModal('contract-detail-modal')">✕</button>
+            </div>
+
+            <div id="ctd-summary-card" class="card-inset" style="margin-bottom:12px;"></div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+                <button type="button" id="ctd-share-wa-btn" class="btn-whatsapp" style="width:100%;">📲 Enviar Contrato</button>
+                <button type="button" id="ctd-copy-btn" class="btn-secondary-full">📋 Copiar Contrato</button>
+            </div>
+
+            <span class="section-eyebrow">Cronograma de Parcelas</span>
+            <div id="ctd-installments-list" class="stack-list" style="margin-bottom:14px;"></div>
+
+            <button type="button" id="ctd-delete-btn" class="btn-danger-full">🗑️ Excluir Contrato</button>
+        </div>
+    </div>
+
+    <!-- 3. Modal: Dar Baixa / Receber Parcela -->
+    <div id="payment-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title">Dar Baixa / Receber</h2>
+                    <p id="pay-modal-sub" class="modal-subtitle">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="closeModal('payment-modal')">✕</button>
+            </div>
+
+            <form onsubmit="handleConfirmPayment(event)">
+                <input type="hidden" id="pay-contract-id">
+                <input type="hidden" id="pay-installment-id">
+
+                <div class="field-group">
+                    <span class="field-label">Modalidade de Baixa</span>
+                    <div class="stack-list" style="gap:7px;">
+                        <label class="checkbox-row">
+                            <input type="radio" name="pay-mode" value="full" checked onchange="onPaymentModeChange()">
+                            <span>✅ Quitação Total da Parcela</span>
+                        </label>
+                        <label class="checkbox-row">
+                            <input type="radio" name="pay-mode" value="partial" onchange="onPaymentModeChange()">
+                            <span>➗ Pagamento Parcial / Amortização</span>
+                        </label>
+                        <label class="checkbox-row">
+                            <input type="radio" name="pay-mode" value="interest_only" onchange="onPaymentModeChange()">
+                            <span>🔄 Receber Só Juros e Renovar Vencimento</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid-2-fields">
+                    <div class="field-group">
+                        <label for="pay-amount-input" class="field-label">Valor Recebido (R$) *</label>
+                        <input type="number" id="pay-amount-input" class="form-control" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="pay-date-input" class="field-label">Data do Recebimento *</label>
+                        <input type="date" id="pay-date-input" class="form-control" required>
+                    </div>
+                </div>
+
+                <div id="pay-renew-date-wrap" class="field-group hidden">
+                    <label for="pay-next-due-input" class="field-label">Novo Vencimento Após Renovação *</label>
+                    <input type="date" id="pay-next-due-input" class="form-control">
+                </div>
+
+                <div class="field-group">
+                    <label for="pay-note-input" class="field-label">Observação</label>
+                    <input type="text" id="pay-note-input" class="form-control" placeholder="Ex: Pix Bradesco, dinheiro...">
+                </div>
+
+                <button type="submit" class="btn-primary-emerald">Confirmar Recebimento</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Modal: Cadastro / Edição Rápida de Cliente -->
+    <div id="client-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div>
+                    <h2 id="client-modal-title" class="modal-title">Novo Cliente</h2>
+                    <p class="modal-subtitle">Cadastro e classificação na carteira</p>
+                </div>
+                <button type="button" class="modal-close" onclick="closeModal('client-modal')">✕</button>
+            </div>
+
+            <form onsubmit="handleSaveClient(event)">
+                <input type="hidden" id="client-edit-id">
+
+                <div class="field-group">
+                    <label for="client-name" class="field-label">Nome Completo *</label>
+                    <input type="text" id="client-name" class="form-control" required>
+                </div>
+
+                <div class="grid-2-fields">
+                    <div class="field-group">
+                        <label for="client-phone" class="field-label">WhatsApp *</label>
+                        <input type="tel" id="client-phone" class="form-control" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="client-doc" class="field-label">CPF / Documento</label>
+                        <input type="text" id="client-doc" class="form-control">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="client-score" class="field-label">Score / Classificação</label>
+                    <select id="client-score" class="form-control">
+                        <option value="Bom Pagador">🟢 Bom Pagador</option>
+                        <option value="Atenção">🟡 Atenção</option>
+                        <option value="Atraso">🔴 Atraso</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="client-address" class="field-label">Endereço / Referência</label>
+                    <input type="text" id="client-address" class="form-control">
+                </div>
+
+                <div class="field-group">
+                    <label for="client-notes" class="field-label">Observações</label>
+                    <textarea id="client-notes" class="form-control" rows="2"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary-emerald">Salvar Cliente</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Modal: Ficha Completa do Cliente -->
+    <div id="client-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div>
+                    <h2 id="cd-name" class="modal-title">Ficha do Cliente</h2>
+                    <p id="cd-sub" class="modal-subtitle">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="closeModal('client-detail-modal')">✕</button>
+            </div>
+
+            <div id="cd-info-card" class="card-inset" style="margin-bottom:12px;"></div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+                <button type="button" id="cd-whatsapp-btn" class="btn-whatsapp" style="width:100%;">💬 WhatsApp</button>
+                <button type="button" id="cd-edit-btn" class="btn-secondary-full">✎ Editar</button>
+            </div>
+
+            <span class="section-eyebrow">Contratos do Cliente</span>
+            <div id="cd-history-list" class="stack-list"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="toast-banner hidden"></div>
+
+    <!-- =====================================================================
+         JAVASCRIPT ENGINE (ZERO-SYNTAX-ERROR, SAFE ID LOOKUPS, PIX WHATSAPP)
+         ===================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'gestor_carteira_credito_v2';
+
+            const DEFAULT_PIX_CONFIG = {
+                beneficiary: 'Lion Bruno Soares Santos',
+                bank: 'Bradesco',
+                pixKey: '50.504.642/0001-04 (50504642000104)'
+            };
+
+            let state = {
+                clients: [],
+                contracts: [],
+                payments: [],
+                pixConfig: Object.assign({}, DEFAULT_PIX_CONFIG),
+                isDemoData: false
+            };
+
+            let activeTab = 'inicio';
+            let chargeFilter = 'all';
+            let contractFilter = 'all';
+            let reportPeriod = 'today';
+
+            let formContractType = 'loan';
+            let formContractModality = 'daily';
+            let currentShareContractId = '';
+            let toastTimer = null;
+
+            // -----------------------------------------------------------------
+            // FORMATTING & DATE HELPERS
+            // -----------------------------------------------------------------
+            function formatBRL(val) {
+                const n = Number(val) || 0;
+                return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            function round2(val) {
+                return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+            }
+
+            function toISODate(dateObj) {
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const d = String(dateObj.getDate()).padStart(2, '0');
+                return y + '-' + m + '-' + d;
+            }
+
+            function parseISODate(iso) {
+                if (!iso || iso.indexOf('-') === -1) return new Date();
+                const parts = iso.split('-').map(Number);
+                return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+            }
+
+            function formatBRDate(iso) {
+                if (!iso || iso.indexOf('-') === -1) return '-';
+                const parts = iso.split('-');
+                return parts[2] + '/' + parts[1] + '/' + parts[0];
+            }
+
+            function getTodayISO() {
+                return toISODate(new Date());
+            }
+
+            function addDaysISO(iso, days) {
+                const dt = parseISODate(iso);
+                dt.setDate(dt.getDate() + days);
+                return toISODate(dt);
+            }
+
+            function addMonthsClampedISO(baseIso, monthsToAdd) {
+                const base = parseISODate(baseIso);
+                const targetYear = base.getFullYear();
+                const targetMonth = base.getMonth() + monthsToAdd;
+                const desiredDay = base.getDate();
+                const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+                const finalDay = Math.min(desiredDay, lastDay);
+                return toISODate(new Date(targetYear, targetMonth, finalDay, 12, 0, 0));
+            }
+
+            function diffDaysBetweenISO(fromIso, toIso) {
+                const a = parseISODate(fromIso);
+                const b = parseISODate(toIso);
+                return Math.round((b - a) / (24 * 60 * 60 * 1000));
+            }
+
+            function sanitizePhone(phone) {
+                const digits = String(phone || '').replace(/\D/g, '');
+                if (!digits) return '';
+                if (digits.indexOf('55') === 0 && digits.length >= 12) return digits;
+                return '55' + digits;
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function showToast(msg, isWarn) {
+                const el = document.getElementById('toast-banner');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.toggle('warn', Boolean(isWarn));
+                el.classList.remove('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.add('hidden');
+                }, 2800);
+            }
+
+            window.openModal = function (id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('hidden');
+            };
+
+            window.closeModal = function (id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            };
+
+            function copyPlainTextFallback(text) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    return ok;
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // STORAGE & INITIAL DEMO SEED
+            // -----------------------------------------------------------------
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    console.error('Erro ao salvar no localStorage:', err);
+                }
+            }
+
+            function seedDemoData() {
+                const today = getTodayISO();
+                const yesterday = addDaysISO(today, -1);
+                const threeDaysAgo = addDaysISO(today, -3);
+                const inTwoDays = addDaysISO(today, 2);
+                const inSevenDays = addDaysISO(today, 7);
+
+                state = {
+                    isDemoData: true,
+                    pixConfig: Object.assign({}, DEFAULT_PIX_CONFIG),
+                    clients: [
+                        {
+                            id: 'CLI-DEMO-1',
+                            name: 'Marcos Vinícius Almeida',
+                            phone: '34991234567',
+                            doc: '124.556.890-10',
+                            score: 'Bom Pagador',
+                            address: 'Av. Getúlio Vargas, Centro',
+                            notes: 'Paga no Pix Bradesco até 18h.'
+                        },
+                        {
+                            id: 'CLI-DEMO-2',
+                            name: 'Fernanda Costa Oliveira',
+                            phone: '34998765432',
+                            doc: '309.441.220-88',
+                            score: 'Atenção',
+                            address: 'Bairro Jardim Holanda',
+                            notes: 'iPhone 13 parcelado semanal.'
+                        },
+                        {
+                            id: 'CLI-DEMO-3',
+                            name: 'Rodrigo Mendes Souza',
+                            phone: '34992341122',
+                            doc: '',
+                            score: 'Atraso',
+                            address: 'Próximo ao Terminal Planalto',
+                            notes: 'Contrato mensal.'
+                        }
+                    ],
+                    contracts: [
+                        {
+                            id: 'CTR-DEMO-1',
+                            clientId: 'CLI-DEMO-1',
+                            type: 'loan',
+                            productDesc: '',
+                            totalProductVal: 0,
+                            downPayment: 0,
+                            principal: 1000,
+                            interestAmount: 200,
+                            totalAmount: 1200,
+                            modality: 'daily',
+                            installmentsCount: 20,
+                            customIntervalDays: 1,
+                            skipSundays: true,
+                            createdAt: threeDaysAgo,
+                            installments: [
+                                { id: 'INS-D1-1', number: 1, dueDate: threeDaysAgo, amount: 60, paidAmount: 60, status: 'paid', paidDate: threeDaysAgo },
+                                { id: 'INS-D1-2', number: 2, dueDate: yesterday, amount: 60, paidAmount: 60, status: 'paid', paidDate: yesterday },
+                                { id: 'INS-D1-3', number: 3, dueDate: today, amount: 60, paidAmount: 0, status: 'pending', paidDate: '' },
+                                { id: 'INS-D1-4', number: 4, dueDate: inTwoDays, amount: 60, paidAmount: 0, status: 'pending', paidDate: '' }
+                            ]
+                        },
+                        {
+                            id: 'CTR-DEMO-2',
+                            clientId: 'CLI-DEMO-2',
+                            type: 'electronics',
+                            productDesc: 'iPhone 13 128GB Azul',
+                            totalProductVal: 2800,
+                            downPayment: 800,
+                            principal: 2000,
+                            interestAmount: 400,
+                            totalAmount: 2400,
+                            modality: 'weekly',
+                            installmentsCount: 8,
+                            customIntervalDays: 7,
+                            skipSundays: false,
+                            createdAt: threeDaysAgo,
+                            installments: [
+                                { id: 'INS-D2-1', number: 1, dueDate: today, amount: 300, paidAmount: 0, status: 'pending', paidDate: '' },
+                                { id: 'INS-D2-2', number: 2, dueDate: inSevenDays, amount: 300, paidAmount: 0, status: 'pending', paidDate: '' }
+                            ]
+                        },
+                        {
+                            id: 'CTR-DEMO-3',
+                            clientId: 'CLI-DEMO-3',
+                            type: 'loan',
+                            productDesc: '',
+                            totalProductVal: 0,
+                            downPayment: 0,
+                            principal: 500,
+                            interestAmount: 150,
+                            totalAmount: 650,
+                            modality: 'monthly',
+                            installmentsCount: 2,
+                            customIntervalDays: 30,
+                            skipSundays: false,
+                            createdAt: threeDaysAgo,
+                            installments: [
+                                { id: 'INS-D3-1', number: 1, dueDate: yesterday, amount: 325, paidAmount: 0, status: 'pending', paidDate: '' },
+                                { id: 'INS-D3-2', number: 2, dueDate: addMonthsClampedISO(yesterday, 1), amount: 325, paidAmount: 0, status: 'pending', paidDate: '' }
+                            ]
+                        }
+                    ],
+                    payments: [
+                        {
+                            id: 'PAY-DEMO-1',
+                            contractId: 'CTR-DEMO-1',
+                            installmentId: 'INS-D1-1',
+                            clientId: 'CLI-DEMO-1',
+                            amount: 60,
+                            principalPart: 50,
+                            profitPart: 10,
+                            mode: 'full',
+                            date: threeDaysAgo,
+                            note: 'Pix Bradesco'
+                        },
+                        {
+                            id: 'PAY-DEMO-2',
+                            contractId: 'CTR-DEMO-1',
+                            installmentId: 'INS-D1-2',
+                            clientId: 'CLI-DEMO-1',
+                            amount: 60,
+                            principalPart: 50,
+                            profitPart: 10,
+                            mode: 'full',
+                            date: yesterday,
+                            note: 'Pix Bradesco'
+                        }
+                    ]
+                };
+                saveState();
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        seedDemoData();
+                        return;
+                    }
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object') {
+                        seedDemoData();
+                        return;
+                    }
+                    state = {
+                        clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+                        contracts: Array.isArray(parsed.contracts) ? parsed.contracts : [],
+                        payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+                        pixConfig: {
+                            beneficiary: (parsed.pixConfig && parsed.pixConfig.beneficiary) || DEFAULT_PIX_CONFIG.beneficiary,
+                            bank: (parsed.pixConfig && parsed.pixConfig.bank) || DEFAULT_PIX_CONFIG.bank,
+                            pixKey: (parsed.pixConfig && parsed.pixConfig.pixKey) || DEFAULT_PIX_CONFIG.pixKey
+                        },
+                        isDemoData: Boolean(parsed.isDemoData)
+                    };
+                } catch (err) {
+                    seedDemoData();
+                }
+            }
+
+            window.clearDemoData = function () {
+                state = {
+                    clients: [],
+                    contracts: [],
+                    payments: [],
+                    pixConfig: Object.assign({}, state.pixConfig || DEFAULT_PIX_CONFIG),
+                    isDemoData: false
+                };
+                saveState();
+                renderAll();
+                showToast('Exemplos removidos! Carteira limpa.');
+            };
+
+            // -----------------------------------------------------------------
+            // TAB NAVIGATION
+            // -----------------------------------------------------------------
+            window.switchTab = function (tab) {
+                activeTab = tab;
+                const tabs = ['inicio', 'novo', 'contratos', 'clientes', 'relatorios'];
+                tabs.forEach(function (t) {
+                    const viewEl = document.getElementById('tab-' + t);
+                    const btnEl = document.getElementById('nav-' + t);
+                    if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+                    if (btnEl) btnEl.classList.toggle('active', t === tab);
+                });
+
+                if (tab === 'novo') {
+                    initNewContractTab();
+                }
+                renderAll();
+            };
+
+            // -----------------------------------------------------------------
+            // PIX SETTINGS & MESSAGE BUILDERS (ARRAY JOINED WITH '\n')
+            // -----------------------------------------------------------------
+            window.handleSavePixSettings = function (event) {
+                event.preventDefault();
+                const beneficiary = (document.getElementById('pix-beneficiary-input').value || '').trim();
+                const bank = (document.getElementById('pix-bank-input').value || '').trim();
+                const pixKey = (document.getElementById('pix-key-input').value || '').trim();
+
+                if (!beneficiary || !bank || !pixKey) {
+                    showToast('Preencha favorecido, banco e chave Pix', true);
+                    return;
+                }
+
+                state.pixConfig = { beneficiary: beneficiary, bank: bank, pixKey: pixKey };
+                saveState();
+                updateContractPreview();
+                showToast('Dados Pix salvos com sucesso!');
+            };
+
+            function getPixBlockLines() {
+                const cfg = state.pixConfig || DEFAULT_PIX_CONFIG;
+                return [
+                    '💠 *DADOS PARA PAGAMENTO VIA PIX*',
+                    '• Favorecido: *' + cfg.beneficiary + '*',
+                    '• Banco: *' + cfg.bank + '*',
+                    '• Chave Pix (CNPJ): *' + cfg.pixKey + '*'
+                ];
+            }
+
+            function getClientById(id) {
+                return state.clients.find(function (c) { return c.id === id; }) || {
+                    id: '',
+                    name: 'Cliente',
+                    phone: '',
+                    doc: '',
+                    score: 'Bom Pagador'
+                };
+            }
+
+            function getModalityLabel(mod, customDays) {
+                if (mod === 'daily') return 'Diária';
+                if (mod === 'weekly') return 'Semanal';
+                if (mod === 'monthly') return 'Mensal';
+                return 'Personalizada (a cada ' + (customDays || 15) + ' dias)';
+            }
+
+            function buildContractWhatsAppText(ctr) {
+                const client = getClientById(ctr.clientId);
+                const isElec = ctr.type === 'electronics';
+                const installments = ctr.installments || [];
+                const installmentVal = installments.length > 0 ? installments[0].amount : ctr.totalAmount;
+                const firstDue = installments.length > 0 ? formatBRDate(installments[0].dueDate) : formatBRDate(ctr.createdAt);
+
+                const headerTitle = isElec
+                    ? '📱 *VENDA PARCELADA DE ELETRÔNICO*'
+                    : '💵 *CONTRATO DE EMPRÉSTIMO*';
+
+                const clientLines = [
+                    '👤 *DADOS DO CLIENTE*',
+                    '• Nome: *' + client.name + '*'
+                ];
+                if (client.phone) clientLines.push('• WhatsApp: ' + client.phone);
+                if (client.doc) clientLines.push('• CPF/Doc: ' + client.doc);
+
+                const condLines = [
+                    '📄 *CONDIÇÕES DO CONTRATO*'
+                ];
+                if (isElec && ctr.productDesc) {
+                    condLines.push('• Produto: *' + ctr.productDesc + '*');
+                }
+                if (isElec && ctr.totalProductVal > 0) {
+                    condLines.push('• Valor do Produto: ' + formatBRL(ctr.totalProductVal));
+                }
+                if (isElec && ctr.downPayment > 0) {
+                    condLines.push('• Entrada Paga: ' + formatBRL(ctr.downPayment));
+                }
+                condLines.push('• ' + (isElec ? 'Valor Financiado' : 'Valor Emprestado') + ': *' + formatBRL(ctr.principal) + '*');
+                condLines.push('• Modalidade: *' + getModalityLabel(ctr.modality, ctr.customIntervalDays) + '*');
+                condLines.push('• Parcelas: *' + installments.length + 'x de ' + formatBRL(installmentVal) + '*');
+                condLines.push('• Total a Pagar: *' + formatBRL(ctr.totalAmount) + '*');
+                condLines.push('• 1º Vencimento: *' + firstDue + '*');
+
+                const scheduleLines = [
+                    '📅 *CRONOGRAMA DE VENCIMENTOS*'
+                ];
+                if (installments.length <= 15) {
+                    installments.forEach(function (inst) {
+                        scheduleLines.push('• Parcela ' + inst.number + '/' + installments.length + ': ' + formatBRDate(inst.dueDate) + ' — *' + formatBRL(inst.amount) + '*');
+                    });
+                } else {
+                    installments.slice(0, 3).forEach(function (inst) {
+                        scheduleLines.push('• Parcela ' + inst.number + '/' + installments.length + ': ' + formatBRDate(inst.dueDate) + ' — *' + formatBRL(inst.amount) + '*');
+                    });
+                    const lastInst = installments[installments.length - 1];
+                    scheduleLines.push('• ... (' + (installments.length - 4) + ' parcelas intermediárias na mesma frequência)');
+                    scheduleLines.push('• Parcela ' + lastInst.number + '/' + installments.length + ': ' + formatBRDate(lastInst.dueDate) + ' — *' + formatBRL(lastInst.amount) + '*');
+                }
+
+                const lines = [
+                    headerTitle,
+                    ''
+                ]
+                    .concat(clientLines)
+                    .concat([''])
+                    .concat(condLines)
+                    .concat([''])
+                    .concat(scheduleLines)
+                    .concat([''])
+                    .concat(getPixBlockLines())
+                    .concat([
+                        '',
+                        '_Assim que efetuar o Pix, envie o comprovante por aqui!_'
+                    ]);
+
+                return lines.join('\n');
+            }
+
+            function buildWhatsAppUrl(phoneRaw, text) {
+                const phone = sanitizePhone(phoneRaw);
+                const encoded = encodeURIComponent(text);
+                if (phone) {
+                    return 'https://wa.me/' + phone + '?text=' + encoded;
+                }
+                return 'https://api.whatsapp.com/send?text=' + encoded;
+            }
+
+            window.openContractShareModal = function (contractId) {
+                const ctr = state.contracts.find(function (c) { return c.id === contractId; });
+                if (!ctr) return;
+                const client = getClientById(ctr.clientId);
+                currentShareContractId = ctr.id;
+
+                const text = buildContractWhatsAppText(ctr);
+                const waUrl = buildWhatsAppUrl(client.phone, text);
+
+                document.getElementById('csm-subtitle').textContent = client.phone
+                    ? 'Enviar para ' + client.name + ' (' + client.phone + ')'
+                    : 'Cliente: ' + client.name;
+                document.getElementById('csm-preview-text').textContent = text;
+                document.getElementById('csm-whatsapp-link').href = waUrl;
+
+                openModal('contract-share-modal');
+            };
+
+            window.handleSendContractWhatsApp = function (event) {
+                const ctr = state.contracts.find(function (c) { return c.id === currentShareContractId; });
+                if (!ctr) return;
+                const client = getClientById(ctr.clientId);
+                const text = buildContractWhatsAppText(ctr);
+                const waUrl = buildWhatsAppUrl(client.phone, text);
+
+                copyPlainTextFallback(text);
+                const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+                if (popup) {
+                    event.preventDefault();
+                }
+                showToast('Abrindo WhatsApp (texto também copiado)!');
+            };
+
+            window.copyCurrentContractText = function () {
+                const ctr = state.contracts.find(function (c) { return c.id === currentShareContractId; });
+                if (!ctr) return;
+                const text = buildContractWhatsAppText(ctr);
+                if (copyPlainTextFallback(text)) {
+                    showToast('Contrato e chave Pix copiados!');
+                } else {
+                    showToast('Não foi possível copiar o texto', true);
+                }
+            };
+
+            // -----------------------------------------------------------------
+            // SCHEDULE GENERATOR & PORTFOLIO STATS
+            // -----------------------------------------------------------------
+            function generateScheduleDates(firstDateIso, count, modality, customDays, skipSundays) {
+                const dates = [];
+                let cursorIso = firstDateIso;
+
+                if (modality === 'daily' && skipSundays) {
+                    const dt = parseISODate(cursorIso);
+                    if (dt.getDay() === 0) {
+                        dt.setDate(dt.getDate() + 1);
+                        cursorIso = toISODate(dt);
+                    }
+                }
+
+                for (let i = 0; i < count; i++) {
+                    if (i === 0) {
+                        dates.push(cursorIso);
+                        continue;
+                    }
+                    if (modality === 'daily') {
+                        const nextDt = parseISODate(cursorIso);
+                        nextDt.setDate(nextDt.getDate() + 1);
+                        if (skipSundays && nextDt.getDay() === 0) {
+                            nextDt.setDate(nextDt.getDate() + 1);
+                        }
+                        cursorIso = toISODate(nextDt);
+                        dates.push(cursorIso);
+                    } else if (modality === 'weekly') {
+                        cursorIso = addDaysISO(cursorIso, 7);
+                        dates.push(cursorIso);
+                    } else if (modality === 'monthly') {
+                        dates.push(addMonthsClampedISO(firstDateIso, i));
+                    } else {
+                        const step = Math.max(1, Number(customDays) || 15);
+                        cursorIso = addDaysISO(cursorIso, step);
+                        dates.push(cursorIso);
+                    }
+                }
+                return dates;
+            }
+
+            function getContractStats(contract) {
+                const totalContract = Number(contract.totalAmount || 0);
+                const principal = Number(contract.principal || 0);
+                const installments = Array.isArray(contract.installments) ? contract.installments : [];
+
+                let openReceivable = 0;
+                let paidTotal = 0;
+                let paidInstallmentsCount = 0;
+
+                installments.forEach(function (inst) {
+                    const amt = Number(inst.amount || 0);
+                    const paid = Number(inst.paidAmount || 0);
+                    paidTotal += paid;
+                    if (inst.status === 'paid' || paid >= amt - 0.009) {
+                        paidInstallmentsCount += 1;
+                    } else {
+                        openReceivable += Math.max(0, amt - paid);
+                    }
+                });
+
+                openReceivable = round2(openReceivable);
+                paidTotal = round2(paidTotal);
+                const ratioPrincipal = totalContract > 0 ? principal / totalContract : 1;
+                const openPrincipal = round2(openReceivable * ratioPrincipal);
+                const openProfit = round2(Math.max(0, openReceivable - openPrincipal));
+                const isSettled = installments.length > 0 && openReceivable <= 0.01;
+
+                return {
+                    openReceivable: openReceivable,
+                    openPrincipal: openPrincipal,
+                    openProfit: openProfit,
+                    paidTotal: paidTotal,
+                    paidInstallmentsCount: paidInstallmentsCount,
+                    totalInstallments: installments.length,
+                    isSettled: isSettled
+                };
+            }
+
+            // -----------------------------------------------------------------
+            // TAB 1: INÍCIO (DASHBOARD & CHARGES)
+            // -----------------------------------------------------------------
+            window.setChargeFilter = function (flt) {
+                chargeFilter = flt;
+                document.getElementById('flt-all').classList.toggle('active', flt === 'all');
+                document.getElementById('flt-late').classList.toggle('active', flt === 'late');
+                document.getElementById('flt-today').classList.toggle('active', flt === 'today');
+                document.getElementById('flt-upcoming').classList.toggle('active', flt === 'upcoming');
+                renderDashboardView();
+            };
+
+            function renderDashboardView() {
+                const todayIso = getTodayISO();
+                let capitalOnStreet = 0;
+                let totalReceivable = 0;
+                let predictedProfit = 0;
+                let activeContractsCount = 0;
+
+                let dueTodayVal = 0;
+                let dueTodayCount = 0;
+                let overdueVal = 0;
+                let overdueCount = 0;
+
+                const pendingItems = [];
+
+                state.contracts.forEach(function (ctr) {
+                    const stats = getContractStats(ctr);
+                    if (!stats.isSettled) {
+                        activeContractsCount += 1;
+                        capitalOnStreet += stats.openPrincipal;
+                        totalReceivable += stats.openReceivable;
+                        predictedProfit += stats.openProfit;
+                    }
+
+                    const client = getClientById(ctr.clientId);
+
+                    (ctr.installments || []).forEach(function (inst) {
+                        const rem = round2(Number(inst.amount || 0) - Number(inst.paidAmount || 0));
+                        if (inst.status === 'paid' || rem <= 0.01) return;
+
+                        let category = 'upcoming';
+                        if (inst.dueDate < todayIso) {
+                            category = 'late';
+                            overdueVal += rem;
+                            overdueCount += 1;
+                        } else if (inst.dueDate === todayIso) {
+                            category = 'today';
+                            dueTodayVal += rem;
+                            dueTodayCount += 1;
+                        }
+
+                        pendingItems.push({
+                            contract: ctr,
+                            installment: inst,
+                            client: client,
+                            remainingAmount: rem,
+                            category: category
+                        });
+                    });
+                });
+
+                const profitReceived = round2(
+                    state.payments.reduce(function (acc, p) { return acc + Number(p.profitPart || 0); }, 0)
+                );
+                const totalReceivedAllTime = round2(
+                    state.payments.reduce(function (acc, p) { return acc + Number(p.amount || 0); }, 0)
+                );
+
+                document.getElementById('kpi-total-receivable').textContent = formatBRL(totalReceivable);
+                document.getElementById('kpi-active-contracts-sub').textContent =
+                    activeContractsCount + (activeContractsCount === 1 ? ' contrato ativo' : ' contratos ativos') + ' na carteira';
+                document.getElementById('kpi-profit-pill').textContent = 'Lucro Prev.: ' + formatBRL(predictedProfit);
+
+                document.getElementById('kpi-capital-street').textContent = formatBRL(capitalOnStreet);
+                document.getElementById('kpi-profit-received').textContent = formatBRL(profitReceived);
+                document.getElementById('kpi-total-received-sub').textContent = 'Recebido: ' + formatBRL(totalReceivedAllTime);
+
+                document.getElementById('kpi-due-today-val').textContent = formatBRL(dueTodayVal);
+                document.getElementById('kpi-due-today-count').textContent =
+                    dueTodayCount + (dueTodayCount === 1 ? ' parcela hoje' : ' parcelas hoje');
+
+                document.getElementById('kpi-overdue-val').textContent = formatBRL(overdueVal);
+                document.getElementById('kpi-overdue-count').textContent = overdueCount + ' em atraso';
+
+                const filtered = pendingItems
+                    .filter(function (item) { return chargeFilter === 'all' || item.category === chargeFilter; })
+                    .sort(function (a, b) { return a.installment.dueDate.localeCompare(b.installment.dueDate); });
+
+                document.getElementById('charges-count-badge').textContent =
+                    filtered.length + (filtered.length === 1 ? ' cobrança' : ' cobranças');
+
+                const listEl = document.getElementById('charges-list');
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '<div class="card-inset" style="text-align:center; color:var(--text-muted); font-size:13px;">Nenhuma parcela pendente neste filtro.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map(function (item) {
+                    const ctr = item.contract;
+                    const inst = item.installment;
+                    const client = item.client;
+                    const rem = item.remainingAmount;
+                    const cat = item.category;
+
+                    const opLabel = ctr.type === 'electronics'
+                        ? ('📱 ' + (ctr.productDesc || 'Eletrônico'))
+                        : '💵 Empréstimo';
+
+                    let statusText = 'Vence ' + formatBRDate(inst.dueDate);
+                    if (cat === 'late') {
+                        const daysLate = Math.abs(diffDaysBetweenISO(todayIso, inst.dueDate));
+                        statusText = 'Atrasada ' + daysLate + 'd (' + formatBRDate(inst.dueDate) + ')';
+                    } else if (cat === 'today') {
+                        statusText = 'Vence Hoje';
+                    }
+
+                    return (
+                        '<div class="charge-card status-' + cat + '">' +
+                            '<div class="charge-top">' +
+                                '<div style="min-width:0;">' +
+                                    '<h3 class="charge-client">' + escapeHtml(client.name) + '</h3>' +
+                                    '<p class="charge-meta">' + escapeHtml(opLabel) + ' • Parcela ' + inst.number + '/' + ctr.installments.length + '</p>' +
+                                '</div>' +
+                                '<div class="charge-amount-box">' +
+                                    '<div class="charge-val">' + formatBRL(rem) + '</div>' +
+                                    '<span class="status-tag ' + cat + '">' + statusText + '</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="charge-actions">' +
+                                '<button type="button" class="btn-receive" onclick="openPaymentModal(\'' + ctr.id + '\', \'' + inst.id + '\')">✅ Dar Baixa / Receber</button>' +
+                                '<div style="display:flex; gap:6px;">' +
+                                    '<button type="button" class="btn-whatsapp" onclick="sendWhatsAppReminder(\'' + ctr.id + '\', \'' + inst.id + '\')">💬 Cobrar</button>' +
+                                    '<button type="button" class="btn-icon-sq" title="Enviar contrato completo" onclick="openContractShareModal(\'' + ctr.id + '\')">📄</button>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            // -----------------------------------------------------------------
+            // TAB 2: + NOVO CONTRATO
+            // -----------------------------------------------------------------
+            function initNewContractTab() {
+                const picker = document.getElementById('new-client-picker');
+                const options = ['<option value="">＋ Cadastrar novo cliente neste contrato</option>'];
+                state.clients.forEach(function (c) {
+                    options.push('<option value="' + c.id + '">' + escapeHtml(c.name) + ' (' + escapeHtml(c.phone) + ')</option>');
+                });
+                picker.innerHTML = options.join('');
+
+                const dateInput = document.getElementById('nc-first-date');
+                if (!dateInput.value) {
+                    dateInput.value = addDaysISO(getTodayISO(), 1);
+                }
+                updateContractPreview();
+            }
+
+            window.onSelectExistingClientForContract = function () {
+                const selectedId = document.getElementById('new-client-picker').value;
+                if (!selectedId) {
+                    document.getElementById('nc-client-name').value = '';
+                    document.getElementById('nc-client-phone').value = '';
+                    document.getElementById('nc-client-doc').value = '';
+                    document.getElementById('nc-client-address').value = '';
+                    return;
+                }
+                const c = state.clients.find(function (item) { return item.id === selectedId; });
+                if (!c) return;
+                document.getElementById('nc-client-name').value = c.name || '';
+                document.getElementById('nc-client-phone').value = c.phone || '';
+                document.getElementById('nc-client-doc').value = c.doc || '';
+                document.getElementById('nc-client-address').value = c.address || '';
+            };
+
+            window.setContractType = function (type) {
+                formContractType = type;
+                document.getElementById('op-type-loan').classList.toggle('active', type === 'loan');
+                document.getElementById('op-type-electronics').classList.toggle('active', type === 'electronics');
+
+                const elecWrap = document.getElementById('electronics-fields-wrap');
+                const prinLabel = document.getElementById('nc-principal-label');
+                const prodInput = document.getElementById('nc-product-desc');
+
+                if (type === 'electronics') {
+                    elecWrap.classList.remove('hidden');
+                    prinLabel.textContent = 'Valor Financiado (Após Entrada) *';
+                    prodInput.required = true;
+                } else {
+                    elecWrap.classList.add('hidden');
+                    prinLabel.textContent = 'Valor Emprestado (R$) *';
+                    prodInput.required = false;
+                }
+                updateContractPreview();
+            };
+
+            window.syncElectronicsPrincipal = function () {
+                const totalProd = parseFloat(document.getElementById('nc-total-product').value) || 0;
+                const downPay = parseFloat(document.getElementById('nc-down-payment').value) || 0;
+                const financed = Math.max(0, round2(totalProd - downPay));
+                document.getElementById('nc-principal').value = financed > 0 ? financed : '';
+                updateContractPreview();
+            };
+
+            window.setContractModality = function (mod) {
+                formContractModality = mod;
+                ['daily', 'weekly', 'monthly', 'custom'].forEach(function (m) {
+                    document.getElementById('mod-' + m).classList.toggle('active', m === mod);
+                });
+
+                const countInput = document.getElementById('nc-count');
+                const countLabel = document.getElementById('nc-count-label');
+                const customWrap = document.getElementById('custom-interval-wrap');
+                const sundayWrap = document.getElementById('daily-sunday-wrap');
+
+                customWrap.classList.toggle('hidden', mod !== 'custom');
+                sundayWrap.classList.toggle('hidden', mod !== 'daily');
+
+                if (mod === 'daily') {
+                    countLabel.textContent = 'Quantidade de Dias';
+                    countInput.value = '20';
+                } else if (mod === 'weekly') {
+                    countLabel.textContent = 'Quantidade de Semanas';
+                    countInput.value = '8';
+                } else if (mod === 'monthly') {
+                    countLabel.textContent = 'Quantidade de Meses';
+                    countInput.value = '3';
+                } else {
+                    countLabel.textContent = 'Quantidade de Parcelas';
+                    countInput.value = '4';
+                }
+
+                updateContractPreview();
+            };
+
+            function computeSimulation() {
+                const principal = Math.max(0, parseFloat(document.getElementById('nc-principal').value) || 0);
+                const interestMode = document.getElementById('nc-interest-mode').value;
+                const interestVal = Math.max(0, parseFloat(document.getElementById('nc-interest-val').value) || 0);
+                const count = Math.max(1, parseInt(document.getElementById('nc-count').value, 10) || 1);
+                const customDays = Math.max(1, parseInt(document.getElementById('nc-custom-days').value, 10) || 15);
+                const firstDate = document.getElementById('nc-first-date').value || addDaysISO(getTodayISO(), 1);
+                const skipSundays = document.getElementById('nc-skip-sundays').checked;
+
+                const interestAmount = interestMode === 'percent'
+                    ? round2(principal * (interestVal / 100))
+                    : round2(interestVal);
+
+                const totalAmount = round2(principal + interestAmount);
+                const installmentAmount = round2(totalAmount / count);
+                const dates = generateScheduleDates(firstDate, count, formContractModality, customDays, skipSundays);
+
+                return {
+                    principal: principal,
+                    interestAmount: interestAmount,
+                    totalAmount: totalAmount,
+                    count: count,
+                    installmentAmount: installmentAmount,
+                    customDays: customDays,
+                    firstDate: firstDate,
+                    skipSundays: skipSundays,
+                    dates: dates
+                };
+            }
+
+            window.updateContractPreview = function () {
+                const mode = document.getElementById('nc-interest-mode').value;
+                document.getElementById('nc-interest-label').textContent =
+                    mode === 'percent' ? 'Taxa de Juros (%)' : 'Juros Fixo (R$)';
+
+                const sim = computeSimulation();
+                const cfg = state.pixConfig || DEFAULT_PIX_CONFIG;
+
+                document.getElementById('sim-principal').textContent = formatBRL(sim.principal);
+                document.getElementById('sim-interest').textContent = formatBRL(sim.interestAmount);
+                document.getElementById('sim-total').textContent = formatBRL(sim.totalAmount);
+                document.getElementById('sim-installment').textContent = sim.count + 'x de ' + formatBRL(sim.installmentAmount);
+                document.getElementById('sim-last-date').textContent =
+                    sim.dates.length > 0 ? formatBRDate(sim.dates[sim.dates.length - 1]) : '-';
+                document.getElementById('sim-pix-info').textContent = cfg.pixKey + ' • ' + cfg.bank;
+            };
+
+            window.handleSaveContract = function (event) {
+                event.preventDefault();
+
+                const name = (document.getElementById('nc-client-name').value || '').trim();
+                const phone = (document.getElementById('nc-client-phone').value || '').trim();
+                const doc = (document.getElementById('nc-client-doc').value || '').trim();
+                const address = (document.getElementById('nc-client-address').value || '').trim();
+
+                if (!name || !phone) {
+                    showToast('Informe nome e WhatsApp do cliente', true);
+                    return;
+                }
+
+                const sim = computeSimulation();
+                if (sim.principal <= 0) {
+                    showToast('Informe um valor principal válido', true);
+                    return;
+                }
+
+                const productDesc = formContractType === 'electronics'
+                    ? (document.getElementById('nc-product-desc').value || '').trim()
+                    : '';
+
+                if (formContractType === 'electronics' && !productDesc) {
+                    showToast('Descreva o produto eletrônico vendido', true);
+                    return;
+                }
+
+                // Create or update client record
+                let clientId = document.getElementById('new-client-picker').value;
+                if (clientId) {
+                    state.clients = state.clients.map(function (c) {
+                        if (c.id === clientId) {
+                            return Object.assign({}, c, {
+                                name: name,
+                                phone: phone,
+                                doc: doc || c.doc,
+                                address: address || c.address
+                            });
+                        }
+                        return c;
+                    });
+                } else {
+                    clientId = 'CLI-' + Date.now();
+                    state.clients.unshift({
+                        id: clientId,
+                        name: name,
+                        phone: phone,
+                        doc: doc,
+                        score: 'Bom Pagador',
+                        address: address,
+                        notes: ''
+                    });
+                }
+
+                let accumulated = 0;
+                const installments = sim.dates.map(function (dueDate, idx) {
+                    let amt = sim.installmentAmount;
+                    if (idx === sim.dates.length - 1) {
+                        amt = round2(sim.totalAmount - accumulated);
+                    } else {
+                        accumulated = round2(accumulated + amt);
+                    }
+                    return {
+                        id: 'INS-' + Date.now() + '-' + (idx + 1),
+                        number: idx + 1,
+                        dueDate: dueDate,
+                        amount: amt,
+                        paidAmount: 0,
+                        status: 'pending',
+                        paidDate: ''
+                    };
+                });
+
+                const newContract = {
+                    id: 'CTR-' + Date.now(),
+                    clientId: clientId,
+                    type: formContractType,
+                    productDesc: productDesc,
+                    totalProductVal: parseFloat(document.getElementById('nc-total-product').value) || 0,
+                    downPayment: parseFloat(document.getElementById('nc-down-payment').value) || 0,
+                    principal: sim.principal,
+                    interestAmount: sim.interestAmount,
+                    totalAmount: sim.totalAmount,
+                    modality: formContractModality,
+                    installmentsCount: sim.count,
+                    customIntervalDays: sim.customDays,
+                    skipSundays: sim.skipSundays,
+                    createdAt: getTodayISO(),
+                    installments: installments
+                };
+
+                state.contracts.unshift(newContract);
+                saveState();
+
+                // Reset inline client fields for next contract
+                document.getElementById('new-client-picker').value = '';
+                document.getElementById('nc-client-name').value = '';
+                document.getElementById('nc-client-phone').value = '';
+                document.getElementById('nc-client-doc').value = '';
+                document.getElementById('nc-client-address').value = '';
+                document.getElementById('nc-product-desc').value = '';
+
+                switchTab('contratos');
+                openContractShareModal(newContract.id);
+                showToast('Contrato gerado! Pronto para enviar no WhatsApp.');
+            };
+
+            // -----------------------------------------------------------------
+            // TAB 3: CONTRATOS & DETAILS MODAL
+            // -----------------------------------------------------------------
+            window.setContractFilter = function (flt) {
+                contractFilter = flt;
+                document.getElementById('cflt-all').classList.toggle('active', flt === 'all');
+                document.getElementById('cflt-active').classList.toggle('active', flt === 'active');
+                document.getElementById('cflt-settled').classList.toggle('active', flt === 'settled');
+                renderContractsView();
+            };
+
+            window.renderContractsView = function () {
+                const query = (document.getElementById('contracts-search-input').value || '').trim().toLowerCase();
+                const listEl = document.getElementById('contracts-list');
+
+                const filtered = state.contracts.filter(function (ctr) {
+                    const stats = getContractStats(ctr);
+                    if (contractFilter === 'active' && stats.isSettled) return false;
+                    if (contractFilter === 'settled' && !stats.isSettled) return false;
+
+                    if (!query) return true;
+                    const client = getClientById(ctr.clientId);
+                    const hay = (client.name + ' ' + (ctr.productDesc || '') + ' ' + ctr.modality).toLowerCase();
+                    return hay.indexOf(query) !== -1;
+                });
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '<div class="card-inset" style="text-align:center; color:var(--text-muted); font-size:13px;">Nenhum contrato encontrado.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map(function (ctr) {
+                    const client = getClientById(ctr.clientId);
+                    const stats = getContractStats(ctr);
+                    const pct = ctr.totalAmount > 0 ? Math.min(100, Math.round((stats.paidTotal / ctr.totalAmount) * 100)) : 0;
+                    const isElec = ctr.type === 'electronics';
+
+                    return (
+                        '<div class="entity-card">' +
+                            '<div class="entity-row">' +
+                                '<div style="min-width:0;">' +
+                                    '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">' +
+                                        '<span class="type-badge ' + (isElec ? 'electronics' : 'loan') + '">' + (isElec ? '📱 Eletrônico' : '💵 Empréstimo') + '</span>' +
+                                        '<span class="status-tag ' + (stats.isSettled ? 'paid' : 'today') + '">' + (stats.isSettled ? 'Quitado' : stats.paidInstallmentsCount + '/' + stats.totalInstallments + ' pagas') + '</span>' +
+                                    '</div>' +
+                                    '<h3 class="charge-client">' + escapeHtml(client.name) + '</h3>' +
+                                    '<p class="charge-meta">' + (isElec ? escapeHtml(ctr.productDesc) + ' • ' : '') + getModalityLabel(ctr.modality, ctr.customIntervalDays) + ' • Capital ' + formatBRL(ctr.principal) + '</p>' +
+                                '</div>' +
+                                '<div style="text-align:right; flex-shrink:0;">' +
+                                    '<div class="charge-val text-emerald">' + formatBRL(ctr.totalAmount) + '</div>' +
+                                    '<div style="font-size:11px; color:var(--text-secondary);">Falta: ' + formatBRL(stats.openReceivable) + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="mini-progress-track"><div class="mini-progress-fill" style="width:' + pct + '%;"></div></div>' +
+                            '<div class="card-footer-btns">' +
+                                '<button type="button" class="btn-sm-neutral" onclick="openContractDetailModal(\'' + ctr.id + '\')">📋 Ver Parcelas (' + pct + '%)</button>' +
+                                '<button type="button" class="btn-whatsapp" onclick="openContractShareModal(\'' + ctr.id + '\')">📲 Enviar Contrato</button>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+            };
+
+            window.openContractDetailModal = function (contractId) {
+                const ctr = state.contracts.find(function (c) { return c.id === contractId; });
+                if (!ctr) return;
+                const client = getClientById(ctr.clientId);
+                const stats = getContractStats(ctr);
+
+                document.getElementById('ctd-title').textContent = client.name;
+                document.getElementById('ctd-sub').textContent =
+                    (ctr.type === 'electronics' ? '📱 ' + ctr.productDesc : '💵 Empréstimo') + ' • ' + getModalityLabel(ctr.modality, ctr.customIntervalDays);
+
+                document.getElementById('ctd-summary-card').innerHTML =
+                    '<div class="kv-row"><span class="kv-key">Capital Financiado:</span><span class="kv-val">' + formatBRL(ctr.principal) + '</span></div>' +
+                    '<div class="kv-row"><span class="kv-key">Juros Totais:</span><span class="kv-val text-gold">' + formatBRL(ctr.interestAmount) + '</span></div>' +
+                    '<div class="kv-row"><span class="kv-key">Total do Contrato:</span><span class="kv-val text-emerald">' + formatBRL(ctr.totalAmount) + '</span></div>' +
+                    '<div class="kv-row"><span class="kv-key">Saldo em Aberto:</span><span class="kv-val text-rose">' + formatBRL(stats.openReceivable) + '</span></div>';
+
+                document.getElementById('ctd-share-wa-btn').onclick = function () {
+                    closeModal('contract-detail-modal');
+                    openContractShareModal(ctr.id);
+                };
+
+                document.getElementById('ctd-copy-btn').onclick = function () {
+                    const txt = buildContractWhatsAppText(ctr);
+                    if (copyPlainTextFallback(txt)) {
+                        showToast('Contrato e chave Pix copiados!');
+                    }
+                };
+
+                document.getElementById('ctd-installments-list').innerHTML = (ctr.installments || []).map(function (inst) {
+                    const isPaid = inst.status === 'paid' || inst.paidAmount >= inst.amount - 0.01;
+                    const rem = round2(inst.amount - inst.paidAmount);
+                    return (
+                        '<div class="installment-mini-row">' +
+                            '<div>' +
+                                '<div style="font-weight:800;">Parcela ' + inst.number + '/' + ctr.installments.length + ' • ' + formatBRDate(inst.dueDate) + '</div>' +
+                                '<div style="font-size:11px; color:var(--text-secondary);">' +
+                                    (isPaid ? 'Pago em ' + formatBRDate(inst.paidDate) : 'Restante: ' + formatBRL(rem)) +
+                                '</div>' +
+                            '</div>' +
+                            '<div>' +
+                                (isPaid
+                                    ? '<span class="status-tag paid">Pago</span>'
+                                    : '<button type="button" class="btn-receive" style="padding:7px 10px; font-size:11px;" onclick="closeModal(\'contract-detail-modal\'); openPaymentModal(\'' + ctr.id + '\', \'' + inst.id + '\')">Receber</button>'
+                                ) +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+
+                document.getElementById('ctd-delete-btn').onclick = function () {
+                    state.contracts = state.contracts.filter(function (c) { return c.id !== ctr.id; });
+                    saveState();
+                    closeModal('contract-detail-modal');
+                    renderAll();
+                    showToast('Contrato excluído');
+                };
+
+                openModal('contract-detail-modal');
+            };
+
+            // -----------------------------------------------------------------
+            // PAYMENT / BAIXA MODAL
+            // -----------------------------------------------------------------
+            window.openPaymentModal = function (contractId, installmentId) {
+                const ctr = state.contracts.find(function (c) { return c.id === contractId; });
+                const inst = ctr ? ctr.installments.find(function (i) { return i.id === installmentId; }) : null;
+                if (!ctr || !inst) return;
+
+                const client = getClientById(ctr.clientId);
+                const rem = round2(inst.amount - inst.paidAmount);
+
+                document.getElementById('pay-contract-id').value = ctr.id;
+                document.getElementById('pay-installment-id').value = inst.id;
+                document.getElementById('pay-modal-sub').textContent =
+                    client.name + ' • Parcela ' + inst.number + '/' + ctr.installments.length + ' (' + formatBRL(rem) + ')';
+
+                const radios = document.querySelectorAll('input[name="pay-mode"]');
+                radios.forEach(function (r) { r.checked = (r.value === 'full'); });
+
+                document.getElementById('pay-amount-input').value = rem.toFixed(2);
+                document.getElementById('pay-date-input').value = getTodayISO();
+                document.getElementById('pay-next-due-input').value = addDaysISO(inst.dueDate, ctr.modality === 'monthly' ? 30 : (ctr.modality === 'weekly' ? 7 : 1));
+                document.getElementById('pay-note-input').value = '';
+                document.getElementById('pay-renew-date-wrap').classList.add('hidden');
+
+                openModal('payment-modal');
+            };
+
+            window.onPaymentModeChange = function () {
+                const ctrId = document.getElementById('pay-contract-id').value;
+                const instId = document.getElementById('pay-installment-id').value;
+                const ctr = state.contracts.find(function (c) { return c.id === ctrId; });
+                const inst = ctr ? ctr.installments.find(function (i) { return i.id === instId; }) : null;
+                if (!ctr || !inst) return;
+
+                const modeEl = document.querySelector('input[name="pay-mode"]:checked');
+                const mode = modeEl ? modeEl.value : 'full';
+                const rem = round2(inst.amount - inst.paidAmount);
+                const renewWrap = document.getElementById('pay-renew-date-wrap');
+                const amtInput = document.getElementById('pay-amount-input');
+
+                renewWrap.classList.toggle('hidden', mode !== 'interest_only');
+
+                if (mode === 'full') {
+                    amtInput.value = rem.toFixed(2);
+                } else if (mode === 'interest_only') {
+                    const proportionalInterest = ctr.installments.length > 0
+                        ? round2(ctr.interestAmount / ctr.installments.length)
+                        : rem;
+                    amtInput.value = Math.max(1, proportionalInterest).toFixed(2);
+                } else {
+                    amtInput.value = round2(rem / 2).toFixed(2);
+                }
+            };
+
+            window.handleConfirmPayment = function (event) {
+                event.preventDefault();
+                const ctrId = document.getElementById('pay-contract-id').value;
+                const instId = document.getElementById('pay-installment-id').value;
+                const ctr = state.contracts.find(function (c) { return c.id === ctrId; });
+                const inst = ctr ? ctr.installments.find(function (i) { return i.id === instId; }) : null;
+                if (!ctr || !inst) return;
+
+                const modeEl = document.querySelector('input[name="pay-mode"]:checked');
+                const mode = modeEl ? modeEl.value : 'full';
+                const paidVal = round2(parseFloat(document.getElementById('pay-amount-input').value) || 0);
+                const payDate = document.getElementById('pay-date-input').value || getTodayISO();
+                const note = (document.getElementById('pay-note-input').value || '').trim();
+
+                if (paidVal <= 0) {
+                    showToast('Informe um valor recebido válido', true);
+                    return;
+                }
+
+                let principalPart = 0;
+                let profitPart = 0;
+
+                if (mode === 'interest_only') {
+                    profitPart = paidVal;
+                    principalPart = 0;
+                    const newDue = document.getElementById('pay-next-due-input').value;
+                    if (!newDue) {
+                        showToast('Informe a nova data de vencimento', true);
+                        return;
+                    }
+                    inst.dueDate = newDue;
+                } else {
+                    const interestRatio = ctr.totalAmount > 0 ? (ctr.interestAmount / ctr.totalAmount) : 0;
+                    profitPart = round2(paidVal * interestRatio);
+                    principalPart = round2(Math.max(0, paidVal - profitPart));
+
+                    inst.paidAmount = round2((inst.paidAmount || 0) + paidVal);
+                    if (inst.paidAmount >= inst.amount - 0.01) {
+                        inst.paidAmount = inst.amount;
+                        inst.status = 'paid';
+                        inst.paidDate = payDate;
+                    }
+                }
+
+                state.payments.unshift({
+                    id: 'PAY-' + Date.now(),
+                    contractId: ctr.id,
+                    installmentId: inst.id,
+                    clientId: ctr.clientId,
+                    amount: paidVal,
+                    principalPart: principalPart,
+                    profitPart: profitPart,
+                    mode: mode,
+                    date: payDate,
+                    note: note
+                });
+
+                saveState();
+                closeModal('payment-modal');
+                renderAll();
+                showToast('Recebimento de ' + formatBRL(paidVal) + ' registrado!');
+            };
+
+            // -----------------------------------------------------------------
+            // TAB 4: CLIENTES
+            // -----------------------------------------------------------------
+            window.renderClientsView = function () {
+                const query = (document.getElementById('clients-search-input').value || '').trim().toLowerCase();
+                const listEl = document.getElementById('clients-list');
+
+                const filtered = state.clients.filter(function (c) {
+                    if (!query) return true;
+                    const hay = (c.name + ' ' + c.phone + ' ' + (c.doc || '') + ' ' + (c.address || '')).toLowerCase();
+                    return hay.indexOf(query) !== -1;
+                });
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '<div class="card-inset" style="text-align:center; color:var(--text-muted); font-size:13px;">Nenhum cliente encontrado.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map(function (client) {
+                    const clientContracts = state.contracts.filter(function (ctr) { return ctr.clientId === client.id; });
+                    const totalOpen = round2(
+                        clientContracts.reduce(function (sum, ctr) { return sum + getContractStats(ctr).openReceivable; }, 0)
+                    );
+                    const scoreClass = client.score === 'Atraso'
+                        ? 'atraso'
+                        : (client.score === 'Atenção' ? 'atencao' : 'bom');
+
+                    return (
+                        '<div class="entity-card">' +
+                            '<div class="entity-row">' +
+                                '<div style="min-width:0;">' +
+                                    '<h3 class="charge-client">' + escapeHtml(client.name) + '</h3>' +
+                                    '<p class="charge-meta">📱 ' + escapeHtml(client.phone) + (client.address ? ' • ' + escapeHtml(client.address) : '') + '</p>' +
+                                '</div>' +
+                                '<span class="score-badge ' + scoreClass + '">' + escapeHtml(client.score || 'Bom Pagador') + '</span>' +
+                            '</div>' +
+                            '<div class="kv-row" style="background:var(--bg-card); padding:8px 10px; border-radius:10px;">' +
+                                '<span class="kv-key">' + clientContracts.length + ' contrato(s) • Saldo em aberto:</span>' +
+                                '<span class="kv-val ' + (totalOpen > 0 ? 'text-gold' : 'text-emerald') + '">' + formatBRL(totalOpen) + '</span>' +
+                            '</div>' +
+                            '<div class="card-footer-btns">' +
+                                '<button type="button" class="btn-sm-neutral" onclick="openClientDetailModal(\'' + client.id + '\')">📂 Ficha & Contratos</button>' +
+                                '<button type="button" class="btn-whatsapp" onclick="openDirectWhatsApp(\'' + client.id + '\')">💬 WhatsApp</button>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+            };
+
+            window.openNewClientModal = function (clientToEdit) {
+                document.getElementById('client-edit-id').value = clientToEdit ? clientToEdit.id : '';
+                document.getElementById('client-modal-title').textContent = clientToEdit ? 'Editar Cliente' : 'Novo Cliente';
+                document.getElementById('client-name').value = clientToEdit ? clientToEdit.name : '';
+                document.getElementById('client-phone').value = clientToEdit ? clientToEdit.phone : '';
+                document.getElementById('client-doc').value = clientToEdit ? (clientToEdit.doc || '') : '';
+                document.getElementById('client-score').value = clientToEdit ? (clientToEdit.score || 'Bom Pagador') : 'Bom Pagador';
+                document.getElementById('client-address').value = clientToEdit ? (clientToEdit.address || '') : '';
+                document.getElementById('client-notes').value = clientToEdit ? (clientToEdit.notes || '') : '';
+                openModal('client-modal');
+            };
+
+            window.handleSaveClient = function (event) {
+                event.preventDefault();
+                const editId = document.getElementById('client-edit-id').value;
+                const name = document.getElementById('client-name').value.trim();
+                const phone = document.getElementById('client-phone').value.trim();
+                const doc = document.getElementById('client-doc').value.trim();
+                const score = document.getElementById('client-score').value;
+                const address = document.getElementById('client-address').value.trim();
+                const notes = document.getElementById('client-notes').value.trim();
+
+                if (!name || !phone) {
+                    showToast('Informe nome e WhatsApp', true);
+                    return;
+                }
+
+                if (editId) {
+                    state.clients = state.clients.map(function (c) {
+                        return c.id === editId ? Object.assign({}, c, { name: name, phone: phone, doc: doc, score: score, address: address, notes: notes }) : c;
+                    });
+                    showToast('Cliente atualizado!');
+                } else {
+                    state.clients.unshift({
+                        id: 'CLI-' + Date.now(),
+                        name: name,
+                        phone: phone,
+                        doc: doc,
+                        score: score,
+                        address: address,
+                        notes: notes
+                    });
+                    showToast('Cliente cadastrado!');
+                }
+
+                saveState();
+                closeModal('client-modal');
+                renderAll();
+            };
+
+            window.openClientDetailModal = function (clientId) {
+                const client = state.clients.find(function (c) { return c.id === clientId; });
+                if (!client) return;
+
+                document.getElementById('cd-name').textContent = client.name;
+                document.getElementById('cd-sub').textContent = client.phone + ' • ' + (client.score || 'Bom Pagador');
+
+                document.getElementById('cd-info-card').innerHTML =
+                    '<div class="kv-row"><span class="kv-key">CPF/Doc:</span><span class="kv-val">' + escapeHtml(client.doc || 'Não informado') + '</span></div>' +
+                    '<div class="kv-row"><span class="kv-key">Endereço:</span><span class="kv-val">' + escapeHtml(client.address || 'Não informado') + '</span></div>' +
+                    '<div class="kv-row"><span class="kv-key">Observações:</span><span class="kv-val">' + escapeHtml(client.notes || '-') + '</span></div>';
+
+                document.getElementById('cd-whatsapp-btn').onclick = function () { openDirectWhatsApp(client.id); };
+                document.getElementById('cd-edit-btn').onclick = function () {
+                    closeModal('client-detail-modal');
+                    openNewClientModal(client);
+                };
+
+                const clientContracts = state.contracts.filter(function (ctr) { return ctr.clientId === client.id; });
+                const histEl = document.getElementById('cd-history-list');
+
+                if (clientContracts.length === 0) {
+                    histEl.innerHTML = '<div class="card-inset" style="font-size:12px; color:var(--text-muted);">Nenhum contrato para este cliente.</div>';
+                } else {
+                    histEl.innerHTML = clientContracts.map(function (ctr) {
+                        const stats = getContractStats(ctr);
+                        const label = ctr.type === 'electronics' ? ('📱 ' + ctr.productDesc) : '💵 Empréstimo';
+                        return (
+                            '<div class="installment-mini-row">' +
+                                '<div>' +
+                                    '<div style="font-weight:800;">' + escapeHtml(label) + '</div>' +
+                                    '<div style="color:var(--text-secondary); font-size:11px;">' + getModalityLabel(ctr.modality, ctr.customIntervalDays) + ' • ' + stats.paidInstallmentsCount + '/' + stats.totalInstallments + ' pagas</div>' +
+                                '</div>' +
+                                '<div style="display:flex; align-items:center; gap:6px;">' +
+                                    '<div style="text-align:right;">' +
+                                        '<div class="text-emerald" style="font-weight:900;">' + formatBRL(ctr.totalAmount) + '</div>' +
+                                        '<button type="button" style="font-size:11px; color:var(--gold-bright); font-weight:800;" onclick="closeModal(\'client-detail-modal\'); openContractDetailModal(\'' + ctr.id + '\')">Abrir →</button>' +
+                                    '</div>' +
+                                    '<button type="button" class="btn-whatsapp" style="padding:7px 9px; font-size:11px;" onclick="closeModal(\'client-detail-modal\'); openContractShareModal(\'' + ctr.id + '\')">📲</button>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    }).join('');
+                }
+
+                openModal('client-detail-modal');
+            };
+
+            // -----------------------------------------------------------------
+            // TAB 5: RELATÓRIOS & EXPORTS
+            // -----------------------------------------------------------------
+            window.setReportPeriod = function (period) {
+                reportPeriod = period;
+                ['today', 'week', 'month', 'all'].forEach(function (p) {
+                    document.getElementById('rep-p-' + p).classList.toggle('active', p === period);
+                });
+                renderReportsView();
+            };
+
+            function getPeriodStartISO(period) {
+                const today = getTodayISO();
+                if (period === 'today') return today;
+                if (period === 'week') return addDaysISO(today, -6);
+                if (period === 'month') return today.slice(0, 7) + '-01';
+                return '1970-01-01';
+            }
+
+            function renderReportsView() {
+                const cfg = state.pixConfig || DEFAULT_PIX_CONFIG;
+                const benInput = document.getElementById('pix-beneficiary-input');
+                const bankInput = document.getElementById('pix-bank-input');
+                const keyInput = document.getElementById('pix-key-input');
+                if (benInput && document.activeElement !== benInput) benInput.value = cfg.beneficiary;
+                if (bankInput && document.activeElement !== bankInput) bankInput.value = cfg.bank;
+                if (keyInput && document.activeElement !== keyInput) keyInput.value = cfg.pixKey;
+
+                const startIso = getPeriodStartISO(reportPeriod);
+                const matchingPayments = state.payments.filter(function (p) { return (p.date || '') >= startIso; });
+
+                const receivedTotal = round2(matchingPayments.reduce(function (s, p) { return s + Number(p.amount || 0); }, 0));
+                const profitRealized = round2(matchingPayments.reduce(function (s, p) { return s + Number(p.profitPart || 0); }, 0));
+                const principalRecovered = round2(matchingPayments.reduce(function (s, p) { return s + Number(p.principalPart || 0); }, 0));
+
+                document.getElementById('rep-received-total').textContent = formatBRL(receivedTotal);
+                document.getElementById('rep-received-count').textContent = matchingPayments.length + ' baixas no período';
+                document.getElementById('rep-profit-realized').textContent = formatBRL(profitRealized);
+                document.getElementById('rep-principal-recovered').textContent = 'Principal: ' + formatBRL(principalRecovered);
+
+                const loanContracts = state.contracts.filter(function (c) { return c.type === 'loan'; });
+                const elecContracts = state.contracts.filter(function (c) { return c.type === 'electronics'; });
+
+                const loansOpen = round2(loanContracts.reduce(function (s, c) { return s + getContractStats(c).openReceivable; }, 0));
+                const elecOpen = round2(elecContracts.reduce(function (s, c) { return s + getContractStats(c).openReceivable; }, 0));
+
+                document.getElementById('rep-loans-receivable').textContent = formatBRL(loansOpen);
+                document.getElementById('rep-loans-count').textContent = loanContracts.length + ' empréstimo(s)';
+                document.getElementById('rep-elec-receivable').textContent = formatBRL(elecOpen);
+                document.getElementById('rep-elec-count').textContent = elecContracts.length + ' venda(s)';
+            }
+
+            window.sendWhatsAppReminder = function (contractId, installmentId) {
+                const ctr = state.contracts.find(function (c) { return c.id === contractId; });
+                const inst = ctr ? ctr.installments.find(function (i) { return i.id === installmentId; }) : null;
+                if (!ctr || !inst) return;
+
+                const client = getClientById(ctr.clientId);
+                const rem = round2(inst.amount - inst.paidAmount);
+                const itemDesc = ctr.type === 'electronics'
+                    ? ('do produto *' + ctr.productDesc + '*')
+                    : 'do seu contrato';
+
+                const msgLines = [
+                    'Olá, *' + client.name + '*! Tudo bem?',
+                    'Passando para lembrar da parcela *' + inst.number + '/' + ctr.installments.length + '* ' + itemDesc + '.',
+                    '💰 Valor: *' + formatBRL(rem) + '*',
+                    '📅 Vencimento: *' + formatBRDate(inst.dueDate) + '*',
+                    ''
+                ]
+                    .concat(getPixBlockLines())
+                    .concat([
+                        '',
+                        'Assim que realizar o pagamento, me envie o comprovante por aqui!'
+                    ]);
+
+                const msg = msgLines.join('\n');
+                copyPlainTextFallback(msg);
+                const url = buildWhatsAppUrl(client.phone, msg);
+                window.open(url, '_blank', 'noopener,noreferrer');
+                showToast('Abrindo cobrança no WhatsApp...');
+            };
+
+            window.openDirectWhatsApp = function (clientId) {
+                const client = state.clients.find(function (c) { return c.id === clientId; });
+                if (!client) return;
+                const phone = sanitizePhone(client.phone);
+                if (!phone) {
+                    showToast('Telefone inválido', true);
+                    return;
+                }
+                window.open('https://wa.me/' + phone, '_blank', 'noopener,noreferrer');
+            };
+
+            window.shareWhatsAppSummary = async function () {
+                const startIso = getPeriodStartISO(reportPeriod);
+                const periodPayments = state.payments.filter(function (p) { return (p.date || '') >= startIso; });
+                const received = round2(periodPayments.reduce(function (s, p) { return s + Number(p.amount || 0); }, 0));
+                const profit = round2(periodPayments.reduce(function (s, p) { return s + Number(p.profitPart || 0); }, 0));
+
+                let totalReceivable = 0;
+                state.contracts.forEach(function (c) {
+                    totalReceivable += getContractStats(c).openReceivable;
+                });
+
+                const labels = { today: 'Hoje', week: 'Últimos 7 dias', month: 'Mês Atual', all: 'Geral' };
+                const text = [
+                    '💼 *Gestor de Carteira & Crédito — Fechamento (' + labels[reportPeriod] + ')*',
+                    '✅ Recebido no período: *' + formatBRL(received) + '*',
+                    '📈 Lucro/Juros realizado: *' + formatBRL(profit) + '*',
+                    '💰 Saldo total a receber: *' + formatBRL(round2(totalReceivable)) + '*'
+                ].join('\n');
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title: 'Fechamento Carteira & Crédito', text: text });
+                        return;
+                    } catch (err) {}
+                }
+
+                if (copyPlainTextFallback(text)) {
+                    showToast('Resumo copiado para colar no WhatsApp!');
+                } else {
+                    showToast('Não foi possível copiar o resumo', true);
+                }
+            };
+
+            window.exportCSV = function () {
+                const lines = ['ContratoID;Cliente;WhatsApp;Tipo;Produto;Modalidade;Principal;TotalContrato;Parcela;Vencimento;ValorParcela;ValorPago;Status'];
+                state.contracts.forEach(function (ctr) {
+                    const client = getClientById(ctr.clientId);
+                    (ctr.installments || []).forEach(function (inst) {
+                        lines.push([
+                            ctr.id,
+                            '"' + client.name.replace(/"/g, '""') + '"',
+                            client.phone,
+                            ctr.type === 'electronics' ? 'Eletronico' : 'Emprestimo',
+                            '"' + (ctr.productDesc || '').replace(/"/g, '""') + '"',
+                            getModalityLabel(ctr.modality, ctr.customIntervalDays),
+                            Number(ctr.principal).toFixed(2).replace('.', ','),
+                            Number(ctr.totalAmount).toFixed(2).replace('.', ','),
+                            inst.number + '/' + ctr.installments.length,
+                            inst.dueDate,
+                            Number(inst.amount).toFixed(2).replace('.', ','),
+                            Number(inst.paidAmount).toFixed(2).replace('.', ','),
+                            inst.status === 'paid' ? 'Pago' : 'Pendente'
+                        ].join(';'));
+                    });
+                });
+
+                const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'carteira-credito-' + getTodayISO() + '.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Planilha CSV exportada!');
+            };
+
+            window.exportJSONBackup = function () {
+                const payload = {
+                    app: 'Gestor de Carteira & Crédito',
+                    exportedAt: new Date().toISOString(),
+                    data: state
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'backup-carteira-' + getTodayISO() + '.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Backup JSON baixado!');
+            };
+
+            window.importJSONBackup = function (event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const parsed = JSON.parse(String(e.target.result || '{}'));
+                        const imported = parsed.data ? parsed.data : parsed;
+                        if (!Array.isArray(imported.clients) || !Array.isArray(imported.contracts)) {
+                            showToast('Arquivo JSON inválido', true);
+                            return;
+                        }
+                        state = {
+                            clients: imported.clients,
+                            contracts: imported.contracts,
+                            payments: Array.isArray(imported.payments) ? imported.payments : [],
+                            pixConfig: imported.pixConfig || Object.assign({}, DEFAULT_PIX_CONFIG),
+                            isDemoData: Boolean(imported.isDemoData)
+                        };
+                        saveState();
+                        renderAll();
+                        showToast('Backup restaurado!');
+                    } catch (err) {
+                        showToast('Erro ao ler arquivo JSON', true);
+                    } finally {
+                        event.target.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            };
+
+            // -----------------------------------------------------------------
+            // MASTER RENDER & BOOTSTRAP
+            // -----------------------------------------------------------------
+            function renderAll() {
+                document.getElementById('header-today-date').textContent =
+                    'Hoje: ' + formatBRDate(getTodayISO()) + ' • Empréstimos & Eletrônicos';
+                document.getElementById('demo-data-banner').classList.toggle('hidden', !state.isDemoData);
+
+                renderDashboardView();
+                if (activeTab === 'novo') updateContractPreview();
+                if (activeTab === 'contratos') renderContractsView();
+                if (activeTab === 'clientes') renderClientsView();
+                if (activeTab === 'relatorios') renderReportsView();
+            }
+
+            window.addEventListener('DOMContentLoaded', function () {
+                loadState();
+                initNewContractTab();
+                renderAll();
+            });
+        })();
+    </script>
+</body>
+</html>
